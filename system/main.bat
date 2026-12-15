@@ -11,7 +11,9 @@ cd /d "%~dp0.."
 :: Generate ESC character for ANSI colors (Windows 10/11)
 for /F %%a in ('echo prompt $E ^| cmd') do set "ESC=%%a"
 
-:: Initialize Title BGM, Clear Ambient/SFX & Start 3-Channel Audio Daemon
+:: Kill any lingering audio daemons from previous runs & start a single fresh daemon
+taskkill /F /IM wscript.exe >nul 2>nul
+if exist audio\state\stop_audio.flag del /Q audio\state\stop_audio.flag >nul 2>nul
 call system\audio.bat title.wav
 call system\ambient.bat ""
 call system\sfx.bat ""
@@ -301,6 +303,8 @@ goto TITLE_LOOP
 call system\audio.bat ""
 call system\ambient.bat ""
 call system\sfx.bat ""
+if not exist audio\state mkdir audio\state
+> audio\state\stop_audio.flag echo(STOP
 cls
 taskkill /F /IM wscript.exe >nul 2>nul
 exit
@@ -308,6 +312,9 @@ exit
 :ENDGAME
 call system\audio.bat ""
 call system\ambient.bat ""
+call system\sfx.bat ""
+if not exist audio\state mkdir audio\state
+> audio\state\stop_audio.flag echo(STOP
 cls
 taskkill /F /IM wscript.exe >nul 2>nul
 echo.

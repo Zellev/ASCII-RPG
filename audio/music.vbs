@@ -22,19 +22,30 @@ currentAmbient = ""
 ctrlFile = baseDir & "\audio\state\now_playing.txt"
 ambFile = baseDir & "\audio\state\ambient.txt"
 sfxFile = baseDir & "\audio\state\sfx.txt"
+stopFile = baseDir & "\audio\state\stop_audio.flag"
+
+' Remove any leftover stop flag from a previous session
+If FSO.FileExists(stopFile) Then
+    On Error Resume Next
+    FSO.DeleteFile stopFile, True
+    On Error GoTo 0
+End If
 
 WScript.Sleep 400
 tick = 0
 
 Do
-    ' Check every ~1s if game terminal window is still open
-    If tick Mod 10 = 0 Then
-        Set Procs = WMI.ExecQuery("SELECT ProcessId FROM Win32_Process WHERE (Name='cmd.exe' OR Name='WindowsTerminal.exe') AND (CommandLine LIKE '%main.bat%' OR CommandLine LIKE '%ASCii-RPG%')")
+    ' Instant shutdown if main.bat signaled exit
+    If FSO.FileExists(stopFile) Then Exit Do
+
+    ' Watchdog: after 1.5s warmup, check every ~1s if cmd.exe running main.bat is still alive
+    If tick >= 15 And (tick Mod 10 = 0) Then
+        Set Procs = WMI.ExecQuery("SELECT ProcessId FROM Win32_Process WHERE Name='cmd.exe' AND CommandLine LIKE '%main.bat%'")
         If Procs.Count = 0 Then Exit Do
     End If
     tick = tick + 1
 
-    ' --- Channel 1: Main BGM (audiogm\*.wav) ---
+    ' --- Channel 1: Main BGM (audio\bgm\*.wav) ---
     If FSO.FileExists(ctrlFile) Then
         targetTrack = ReadFirstLine(FSO, ctrlFile)
         If targetTrack <> currentTrack Then
@@ -50,7 +61,7 @@ Do
         End If
     End If
 
-    ' --- Channel 2: Ambient Loop (audiombient\*.wav) ---
+    ' --- Channel 2: Ambient Loop (audio\ambient\*.wav) ---
     If FSO.FileExists(ambFile) Then
         targetAmbient = ReadFirstLine(FSO, ambFile)
         If targetAmbient <> currentAmbient Then
@@ -84,8 +95,17 @@ Do
 Loop
 
 BGM.Controls.stop
+BGM.close
 AMB.Controls.stop
+AMB.close
 SFX.Controls.stop
+SFX.close
+
+If FSO.FileExists(stopFile) Then
+    On Error Resume Next
+    FSO.DeleteFile stopFile, True
+    On Error GoTo 0
+End If
 
 Function ReadFirstLine(fsoObj, filePath)
     Dim result, f
