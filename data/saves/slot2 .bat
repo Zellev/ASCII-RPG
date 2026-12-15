@@ -1,0 +1,27 @@
+:: ASCII-RPG SAVE FILE - SLOT 2 
+set saveTimestamp=12/12/2026 20.13
+set playSeconds=6
+set playTimeFormatted=00:00:06
+set currentMap=overworld
+set playerClass=Rogue
+set playerSprite=(⌐■_■)刀
+set playerX=3
+set playerY=9
+set hp=95
+set maxhp=95
+set bonusDmg=1
+set critRate=35
+set gold=35
+set potions=1
+set steps=8
+set playerWPN=ShortSword
+set playerDmg=5
+set ownWoodenStaff=0
+set ownShortSword=1
+set ownLongSword=0
+set ownGreatSword=0
+set ownShadowDagger=0
+set ownRuneBlade=0
+set ownAsciiSlayer=0
+set hasMountainPass=0
+set kingDefeated=0
